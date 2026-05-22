@@ -7,7 +7,7 @@ import (
 
 func SuccessResponse(w http.ResponseWriter, status int, resp interface{}) {
 	buildHeaders(w)
-	w.WriteHeader(http.StatusOK)
+	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"success": true,
 		"message": resp,
@@ -17,19 +17,13 @@ func SuccessResponse(w http.ResponseWriter, status int, resp interface{}) {
 func ErrorResponse(w http.ResponseWriter, status int, message string) {
 	buildHeaders(w)
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(map[string]interface{}{
-		"error":   true,
-		"message": message,
-	})
+	json.NewEncoder(w).Encode(ErrorBody{Error: true, Message: message})
 }
 
 func NotFoundResponse(w http.ResponseWriter, message string) {
 	buildHeaders(w)
 	w.WriteHeader(http.StatusNotFound)
-	json.NewEncoder(w).Encode(map[string]interface{}{
-		"error":   true,
-		"message": message,
-	})
+	json.NewEncoder(w).Encode(ErrorBody{Error: true, Message: message})
 }
 
 func buildHeaders(w http.ResponseWriter) {
