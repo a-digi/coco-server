@@ -125,6 +125,15 @@ type RouteBuilder struct {
 	HandlerMap    map[string]HandlerInterface
 	Context       serverdi.Context
 	SecurityLayer security.SecurityLayer
+	// NotFoundHook, if set, is called for every request that matches no
+	// route in any Routes source (the same fallthrough that logs
+	// "Request not found" and returns 404 below) — before the log line
+	// and before http.NotFound. Nil by default, so leaving it unset is
+	// a complete no-op: callers observing this codebase from outside
+	// see no behavior change. This is the only seam available for
+	// observing an unmatched request's IP/method/path, since nothing
+	// downstream of this fallthrough ever sees it.
+	NotFoundHook func(r *http.Request)
 }
 
 func (rb *RouteBuilder) AddContext(ctx serverdi.Context) {
@@ -225,6 +234,9 @@ func (rb *RouteBuilder) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if rb.NotFoundHook != nil {
+		rb.NotFoundHook(r)
+	}
 	rb.Context.GetLogger().Warning("Request not found: %s %s", r.Method, r.URL.Path)
 	http.NotFound(w, r)
 }
