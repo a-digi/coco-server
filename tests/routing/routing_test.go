@@ -31,3 +31,22 @@ func TestRoutingBuilder_NotFound(t *testing.T) {
 		t.Errorf("expected 404, got %d", rw.Code)
 	}
 }
+
+func TestMatchPath_ResourceIsALiteral(t *testing.T) {
+	for _, tc := range []struct {
+		pattern, path string
+		want          bool
+	}{
+		{"/organizations/{res:organizations}", "/organizations/{res:organizations}", true},
+		{"/organizations/{res:organizations}/{id}", "/organizations/{res:organizations}/{id:1}", true},
+		{"/organizations/{res:organizations}", "/organizations/{res:admin_acl}", false},
+		{"/organizations/{res:organizations}", "/organizations/anything", false},
+		{"/organizations/{id}", "/organizations/{res:admin_acl}", false},
+		{"/organizations/{id}", "/organizations/{id:1}", true},
+		{"/organizations/{id}", "/organizations/1", true},
+	} {
+		if got := routing.MatchPath(tc.pattern, tc.path); got != tc.want {
+			t.Errorf("%s with %s: want %v, got %v", tc.pattern, tc.path, tc.want, got)
+		}
+	}
+}

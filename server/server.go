@@ -37,6 +37,11 @@ func StartServer(configPath string, log logger.Logger) (*http.Server, *Config, e
 	server := &http.Server{
 		Addr:    addr,
 		Handler: routing.GlobalRouteBuilder.Build(log),
+		// Without limits, slow clients could keep connections open forever.
+		// There is no limit for the body and the answer, because uploads
+		// and downloads may take long.
+		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       2 * time.Minute,
 	}
 
 	log.Info("Starting server on %s", addr)

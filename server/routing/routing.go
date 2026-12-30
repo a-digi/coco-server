@@ -27,7 +27,10 @@ const CatchAllSegment = "**"
 // Rules:
 //   - Literal segments must equal their counterpart.
 //   - `{placeholder}` matches any single real segment (both plain
-//     values and the IAM `{id:<value>}` wrapped convention).
+//     values and the IAM `{id:<value>}` wrapped convention), except
+//     `{res:<name>}`.
+//   - `{res:<name>}` names a resource and is a literal: it matches only
+//     itself. Otherwise the scopes of one resource would open another.
 //   - `**` is only valid as the pattern's final segment and greedily
 //     matches one or more real segments. The consumed remainder is
 //     recovered via PathRemainder(pattern, path).
@@ -105,6 +108,9 @@ func matchSegment(pSeg, rSeg string) bool {
 		return true
 	}
 	if pSeg == CatchAllSegment {
+		return false
+	}
+	if strings.HasPrefix(pSeg, "{res:") || strings.HasPrefix(rSeg, "{res:") {
 		return false
 	}
 	if strings.HasPrefix(pSeg, "{") && strings.HasSuffix(pSeg, "}") {
